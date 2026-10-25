@@ -1,0 +1,24 @@
+{
+  "claimId": "CLM-2026-000123", "claimVersion": 1, "claimType": "PROFESSIONAL",
+  "frequencyCode": "1", "originalClaimNumber": null, "clearinghouse": "CH1",
+  "submitter": { "name": "ACME BILLING", "id": "SUB12345", "contactName": "EDI DESK", "phone": "8005551234" },
+  "receiver":  { "name": "CLEARINGHOUSE1", "id": "CH1RECEIVER" },
+  "billingProvider": { "organizationName": "GENERAL HOSPITAL TEST", "npi": "1234567893", "taxId": "123456789", "taxonomyCode": "207Q00000X",
+                       "address": { "line1": "100 MAIN ST", "city": "SPRINGFIELD", "state": "IL", "zip": "627010001" } },
+  "renderingProvider": { "lastName": "REYES", "firstName": "ELENA", "npi": "1000000001", "taxonomyCode": "207R00000X" },
+  "referringProvider": null, "serviceFacility": null, "payToProvider": null,
+  "subscriber": { "memberId": "003582813204", "groupNumber": "GRP11505", "relationshipToPatient": "18",
+                  "lastName": "MOORE", "firstName": "KEVIN", "dob": "1953-12-20", "gender": "M",
+                  "address": { "line1": "9947 SUNSET AVE", "city": "GREENVILLE", "state": "SC", "zip": "29681" } },
+  "patient": null,
+  "payer": { "name": "MEDICARE PART B", "payerId": "00004", "address": { "line1": "PO BOX 4004", "city": "BALTIMORE", "state": "MD", "zip": "21244" } },
+  "claimFilingIndicator": "MB", "patientControlNumber": "ACC500001", "totalCharge": 285.00, "placeOfService": "11",
+  "serviceDateFrom": "2026-02-17", "serviceDateTo": "2026-02-17", "priorAuthNumber": null,
+  "institutional": null,
+  "diagnoses": [ { "code": "N18.3", "pointer": 1 }, { "code": "E11.22", "pointer": 2 } ],
+  "serviceLines": [
+    { "lineNumber": 1, "cptCode": "99215", "modifiers": [], "revenueCode": null, "chargeAmount": 210.00, "units": 1, "unitType": "UN", "serviceDate": "2026-02-17", "diagnosisPointers": [1,2], "ndc": null },
+    { "lineNumber": 2, "cptCode": "80053", "modifiers": [], "revenueCode": null, "chargeAmount": 75.00,  "units": 1, "unitType": "UN", "serviceDate": "2026-02-17", "diagnosisPointers": [1], "ndc": null }
+  ],
+  "otherPayers": []
+}

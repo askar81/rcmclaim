@@ -1,0 +1,11 @@
+target/
+*.class
+*.log
+*.iml
+.idea/
+.vscode/
+*.x12
+*.tmp
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+.DS_Store
