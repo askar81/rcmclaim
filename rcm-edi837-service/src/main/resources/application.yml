@@ -1,0 +1,121 @@
+spring:
+  application:
+    name: rcm-edi837-service
+  kafka:
+    consumer:
+      group-id: rcm-edi837-claim-ready
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: edi
+  flyway:
+    schemas: edi
+    default-schema: edi
+
+server:
+  port: 9082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+rcm:
+  kafka:
+    topics:
+      ready: rcm.claims.ready
+      generated: rcm.claims.837.generated
+
+edi837:
+  scheduler:
+    enabled: true
+    cron: "0 */15 * * * *"
+  retry:
+    cron: "0 0 * * * *"
+  reconciliation:
+    cron: "0 30 * * * *"
+  archive:
+    cron: "0 0 2 * * *"
+  batch-max-claims: 500
+  max-claims-per-st: 5000
+  archive-retention-days: 30
+  max-retry-attempts: 3
+  clearinghouses:
+    CH1:
+      output-path: D:/X12/outbound/ClearingHouse1
+      archive-path: D:/X12/archive/ClearingHouse1
+      usage-indicator: P
+      isa-sender-qualifier: ZZ
+      isa-receiver-qualifier: ZZ
+      element-delimiter: "*"
+      component-delimiter: ":"
+      repetition-separator: "^"
+      segment-terminator: "~"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{ISO8601} [%X{correlationId}] %-5level %logger{36} - %msg%n"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:mem:edidb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  kafka:
+    bootstrap-servers: localhost:9092
+
+edi837:
+  clearinghouses:
+    CH1:
+      output-path: ./data/local/x12-outbound/ClearingHouse1
+      archive-path: ./data/local/x12-archive/ClearingHouse1
+      usage-indicator: T
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rcmclaim
+    username: rcmclaim
+    password: rcmclaim
+  kafka:
+    bootstrap-servers: localhost:9092
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN

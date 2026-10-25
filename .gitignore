@@ -5,6 +5,7 @@ target/
 .idea/
 .vscode/
 *.x12
+!**/src/test/resources/golden/*.x12
 *.tmp
 .mvn/wrapper/maven-wrapper.jar
 HELP.md

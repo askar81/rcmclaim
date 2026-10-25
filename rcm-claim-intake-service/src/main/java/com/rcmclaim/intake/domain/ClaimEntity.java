@@ -9,7 +9,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
@@ -56,11 +55,9 @@ public class ClaimEntity {
     @Column(name = "total_charge", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalCharge;
 
-    @Lob
     @Column(name = "raw_json", nullable = false)
     private String rawJson;
 
-    @Lob
     @Column(name = "rejection_reasons")
     private String rejectionReasons;
 
