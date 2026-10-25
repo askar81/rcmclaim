@@ -1,0 +1,7 @@
+# Shared prod overrides layered over every service, on top of config-repo/application.yml.
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://rcm-discovery-server:8761/eureka/}
+  instance:
+    prefer-ip-address: true

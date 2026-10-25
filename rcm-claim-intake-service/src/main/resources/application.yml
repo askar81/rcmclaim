@@ -61,11 +61,19 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
+eureka:
+  client:
+    enabled: false
+
 ---
+# Values below are static fallbacks used only if the Config Server (spring.config.import)
+# is unreachable; when it answers, config-repo/rcm-claim-intake-service-dev.yml takes
+# precedence over these.
 spring:
   config:
     activate:
       on-profile: dev
+    import: "optional:configserver:http://localhost:8888"
   datasource:
     url: jdbc:postgresql://localhost:5432/rcmclaim
     username: rcmclaim
@@ -74,10 +82,12 @@ spring:
     bootstrap-servers: localhost:9092
 
 ---
+# Same fallback relationship as the dev profile, against config-repo/rcm-claim-intake-service-prod.yml.
 spring:
   config:
     activate:
       on-profile: prod
+    import: "optional:configserver:http://rcm-config-server:8888"
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

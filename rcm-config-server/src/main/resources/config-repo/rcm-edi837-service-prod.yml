@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+
+rcm:
+  kafka:
+    topics:
+      ready: rcm.claims.ready
+      generated: rcm.claims.837.generated
+
+edi837:
+  scheduler:
+    enabled: true
+    # Example production cadence instead of every 15 minutes: three fixed runs on weekdays.
+    cron: "0 0 6,12,18 * * MON-FRI"
+  batch-max-claims: 500
+  max-claims-per-st: 5000
+  archive-retention-days: 90
+  max-retry-attempts: 3
+  clearinghouses:
+    CH1:
+      output-path: ${EDI837_CH1_OUTPUT_PATH:D:/X12/outbound/ClearingHouse1}
+      archive-path: ${EDI837_CH1_ARCHIVE_PATH:D:/X12/archive/ClearingHouse1}
+      usage-indicator: P
+      isa-sender-qualifier: ZZ
+      isa-receiver-qualifier: ZZ

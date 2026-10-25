@@ -15,8 +15,9 @@
         <module>rcm-common</module>
         <module>rcm-claim-intake-service</module>
         <module>rcm-edi837-service</module>
-        <!-- Added incrementally as each module is built:
-             rcm-config-server, rcm-discovery-server, rcm-api-gateway -->
+        <module>rcm-config-server</module>
+        <module>rcm-discovery-server</module>
+        <module>rcm-api-gateway</module>
     </modules>
 
     <profiles>

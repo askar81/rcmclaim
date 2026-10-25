@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rcmclaim
+    username: rcmclaim
+    password: rcmclaim
+  kafka:
+    bootstrap-servers: localhost:9092
+
+rcm:
+  kafka:
+    topics:
+      inbound: rcm.claims.inbound
+      inbound-dlq: rcm.claims.inbound.dlq
+      ready: rcm.claims.ready

@@ -86,6 +86,10 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
+eureka:
+  client:
+    enabled: false
+
 edi837:
   clearinghouses:
     CH1:
@@ -94,10 +98,13 @@ edi837:
       usage-indicator: T
 
 ---
+# Static fallbacks used only if the Config Server is unreachable; config-repo/
+# rcm-edi837-service-dev.yml takes precedence when it answers.
 spring:
   config:
     activate:
       on-profile: dev
+    import: "optional:configserver:http://localhost:8888"
   datasource:
     url: jdbc:postgresql://localhost:5432/rcmclaim
     username: rcmclaim
@@ -106,10 +113,12 @@ spring:
     bootstrap-servers: localhost:9092
 
 ---
+# Same fallback relationship as dev, against config-repo/rcm-edi837-service-prod.yml.
 spring:
   config:
     activate:
       on-profile: prod
+    import: "optional:configserver:http://rcm-config-server:8888"
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

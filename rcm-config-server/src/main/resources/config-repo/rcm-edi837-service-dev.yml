@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rcmclaim
+    username: rcmclaim
+    password: rcmclaim
+  kafka:
+    bootstrap-servers: localhost:9092
+
+rcm:
+  kafka:
+    topics:
+      ready: rcm.claims.ready
+      generated: rcm.claims.837.generated
+
+edi837:
+  scheduler:
+    enabled: true
+    cron: "0 */15 * * * *"
+  batch-max-claims: 500
+  max-claims-per-st: 5000
+  archive-retention-days: 30
+  max-retry-attempts: 3
+  clearinghouses:
+    CH1:
+      output-path: D:/X12/outbound/ClearingHouse1
+      archive-path: D:/X12/archive/ClearingHouse1
+      usage-indicator: P
+      isa-sender-qualifier: ZZ
+      isa-receiver-qualifier: ZZ

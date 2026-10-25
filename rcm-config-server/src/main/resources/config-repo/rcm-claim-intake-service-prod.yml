@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+
+rcm:
+  kafka:
+    topics:
+      inbound: rcm.claims.inbound
+      inbound-dlq: rcm.claims.inbound.dlq
+      ready: rcm.claims.ready

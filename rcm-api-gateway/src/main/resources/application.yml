@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: rcm-api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: claim-intake-service
+          uri: lb://rcm-claim-intake-service
+          predicates:
+            - Path=/api/claims/**
+        - id: edi837-service
+          uri: lb://rcm-edi837-service
+          predicates:
+            - Path=/api/edi/**
+
+server:
+  port: 9080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+
+logging:
+  pattern:
+    console: "%d{ISO8601} [%X{correlationId}] %-5level %logger{36} - %msg%n"
+
+---
+# No Eureka running standalone, so route straight to each service's fixed local port.
+spring:
+  config:
+    activate:
+      on-profile: local
+  cloud:
+    gateway:
+      routes:
+        - id: claim-intake-service
+          uri: http://localhost:9081
+          predicates:
+            - Path=/api/claims/**
+        - id: edi837-service
+          uri: http://localhost:9082
+          predicates:
+            - Path=/api/edi/**
+
+eureka:
+  client:
+    enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: "optional:configserver:http://localhost:8888"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import: "optional:configserver:http://rcm-config-server:8888"
