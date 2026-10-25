@@ -63,7 +63,7 @@ public class ClaimIntakeService {
         }
 
         eventPublisher.publishReady(new ClaimReadyEvent(
-                claim.claimId(), claim.claimVersion(), claim.claimType(), claim.clearinghouse(), Instant.now()));
+                claim.claimId(), claim.claimVersion(), claim.claimType(), claim.clearinghouse(), Instant.now(), claim));
     }
 
     private void persist(ClaimMessage claim, String rawJson, ClaimStatus status, List<ValidationError> errors) {
