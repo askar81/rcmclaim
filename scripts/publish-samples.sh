@@ -13,7 +13,9 @@ publish() {
     local claim_id
     claim_id=$(jq -r '.claimId' "$file")
     echo "Publishing $(basename "$file") as key=$claim_id to topic $TOPIC"
-    printf '%s:%s\n' "$claim_id" "$(jq -c . "$file")" | docker compose exec -T kafka \
+    # MSYS_NO_PATHCONV: no-op outside Git Bash on Windows; stops it rewriting
+    # /opt/kafka/... into a Windows path before it reaches the Linux container.
+    printf '%s:%s\n' "$claim_id" "$(jq -c . "$file")" | MSYS_NO_PATHCONV=1 docker compose exec -T kafka \
         /opt/kafka/bin/kafka-console-producer.sh \
         --bootstrap-server localhost:9092 \
         --topic "$TOPIC" \
