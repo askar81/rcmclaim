@@ -1,0 +1,178 @@
+name: rcmclaim
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks:
+    - rcmclaim
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: *service-defaults
+    environment:
+      POSTGRES_DB: rcmclaim
+      POSTGRES_USER: rcmclaim
+      POSTGRES_PASSWORD: rcmclaim
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rcmclaim"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Single-node Kafka in KRaft mode (no Zookeeper). PLAINTEXT_HOST exposes a listener
+  # usable from the Windows host (e.g. the publish-samples script); PLAINTEXT is for
+  # traffic between containers on the rcmclaim network.
+  kafka:
+    image: apache/kafka:3.8.0
+    <<: *service-defaults
+    ports:
+      - "19094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:19094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    <<: *service-defaults
+    ports:
+      - "9095:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: rcmclaim
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  rcm-discovery-server:
+    build:
+      context: .
+      dockerfile: rcm-discovery-server/Dockerfile
+    <<: *service-defaults
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rcm-config-server:
+    build:
+      context: .
+      dockerfile: rcm-config-server/Dockerfile
+    <<: *service-defaults
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rcm-claim-intake-service:
+    build:
+      context: .
+      dockerfile: rcm-claim-intake-service/Dockerfile
+    <<: *service-defaults
+    ports:
+      - "9081:9081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/rcmclaim
+      DB_USERNAME: rcmclaim
+      DB_PASSWORD: rcmclaim
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_URL: http://rcm-discovery-server:8761/eureka/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rcm-config-server:
+        condition: service_healthy
+      rcm-discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rcm-edi837-service:
+    build:
+      context: .
+      dockerfile: rcm-edi837-service/Dockerfile
+    <<: *service-defaults
+    ports:
+      - "9082:9082"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/rcmclaim
+      DB_USERNAME: rcmclaim
+      DB_PASSWORD: rcmclaim
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_URL: http://rcm-discovery-server:8761/eureka/
+      # Windows host path mapping: set X12_HOST_PATH=D:/X12 (in .env or the shell) before
+      # `docker compose up` to use the real D:\X12 tree; defaults to ./data/x12 otherwise.
+      EDI837_CH1_OUTPUT_PATH: /x12/outbound/ClearingHouse1
+      EDI837_CH1_ARCHIVE_PATH: /x12/archive/ClearingHouse1
+    volumes:
+      - ${X12_HOST_PATH:-./data/x12}:/x12
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rcm-config-server:
+        condition: service_healthy
+      rcm-discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rcm-api-gateway:
+    build:
+      context: .
+      dockerfile: rcm-api-gateway/Dockerfile
+    <<: *service-defaults
+    ports:
+      - "9080:9080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://rcm-discovery-server:8761/eureka/
+    depends_on:
+      rcm-claim-intake-service:
+        condition: service_healthy
+      rcm-edi837-service:
+        condition: service_healthy
+
+networks:
+  rcmclaim:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  kafka-data:

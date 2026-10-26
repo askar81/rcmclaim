@@ -94,6 +94,7 @@ spring:
     password: ${DB_PASSWORD}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    security:
+      protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
     properties:
-      security.protocol: SASL_SSL
-      sasl.mechanism: PLAIN
+      sasl.mechanism: ${KAFKA_SASL_MECHANISM:}
