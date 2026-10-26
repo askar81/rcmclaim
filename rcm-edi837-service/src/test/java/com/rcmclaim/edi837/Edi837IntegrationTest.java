@@ -55,6 +55,7 @@ class Edi837IntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("edi837.clearinghouses.CH1.output-path", () -> outputDir.toString());
         registry.add("edi837.clearinghouses.CH1.archive-path", () -> outputDir.resolve("archive").toString());
+        registry.add("spring.cloud.config.enabled", () -> false);
     }
 
     @Autowired

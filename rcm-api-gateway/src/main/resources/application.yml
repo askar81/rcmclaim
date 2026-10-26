@@ -36,6 +36,8 @@ spring:
     activate:
       on-profile: local
   cloud:
+    config:
+      enabled: false
     gateway:
       routes:
         - id: claim-intake-service
