@@ -5,7 +5,7 @@
   "receiver":  { "name": "CLEARINGHOUSE1", "id": "CH1RECEIVER" },
   "billingProvider": { "organizationName": "GENERAL HOSPITAL TEST", "npi": "1234567893", "taxId": "123456789", "taxonomyCode": "207Q00000X",
                        "address": { "line1": "100 MAIN ST", "city": "SPRINGFIELD", "state": "IL", "zip": "627010001" } },
-  "renderingProvider": { "lastName": "REYES", "firstName": "ELENA", "npi": "1000000001", "taxonomyCode": "207R00000X" },
+  "renderingProvider": { "lastName": "REYES", "firstName": "ELENA", "npi": "1000000004", "taxonomyCode": "207R00000X" },
   "referringProvider": null, "serviceFacility": null, "payToProvider": null,
   "subscriber": { "memberId": "003582813204", "groupNumber": "GRP11505", "relationshipToPatient": "18",
                   "lastName": "MOORE", "firstName": "KEVIN", "dob": "1953-12-20", "gender": "M",

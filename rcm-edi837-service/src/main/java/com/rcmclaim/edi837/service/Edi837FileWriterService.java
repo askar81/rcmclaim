@@ -2,10 +2,12 @@ package com.rcmclaim.edi837.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rcmclaim.common.claim.ClaimMessage;
+import com.rcmclaim.common.event.Claim837GeneratedEvent;
 import com.rcmclaim.common.x12.X12TransactionSet;
 import com.rcmclaim.edi837.config.ClearinghouseSettings;
 import com.rcmclaim.edi837.config.Edi837Properties;
 import com.rcmclaim.edi837.domain.EdiClaimEntity;
+import com.rcmclaim.edi837.kafka.Claim837GeneratedEventPublisher;
 import com.rcmclaim.edi837.x12.builder.Edi837FileBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -29,7 +32,9 @@ import java.util.List;
  * Builds and writes the 837 file for one claim group, then marks the claims accordingly.
  * The file is written to disk before the DB transaction that marks claims FILE_GENERATED;
  * if that transaction fails after the file exists, {@code OutboundReconciliationJob} finds
- * and flags the orphaned file.
+ * and flags the orphaned file. The Claim837GeneratedEvent is published only after that
+ * transaction commits, and a publish failure is logged rather than reclassifying the group
+ * as failed -- the file was generated successfully; only the notification didn't go out.
  */
 @Service
 public class Edi837FileWriterService {
@@ -41,13 +46,16 @@ public class Edi837FileWriterService {
     private final Edi837Properties properties;
     private final ObjectMapper objectMapper;
     private final Edi837PersistenceService persistenceService;
+    private final Claim837GeneratedEventPublisher eventPublisher;
 
     public Edi837FileWriterService(ControlNumberService controlNumberService, Edi837Properties properties,
-                                    ObjectMapper objectMapper, Edi837PersistenceService persistenceService) {
+                                    ObjectMapper objectMapper, Edi837PersistenceService persistenceService,
+                                    Claim837GeneratedEventPublisher eventPublisher) {
         this.controlNumberService = controlNumberService;
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.persistenceService = persistenceService;
+        this.eventPublisher = eventPublisher;
     }
 
     public void writeGroup(ClaimGroup group) {
@@ -78,10 +86,25 @@ public class Edi837FileWriterService {
 
             log.info("Generated {} for {} claims (clearinghouse={}, claimType={})",
                     fileName, claims.size(), group.clearinghouse(), group.claimType());
+
+            publishGeneratedEvents(group, fileName, isa13, gs06, st02PerChunk.get(0));
         } catch (Exception e) {
             log.error("Failed to generate 837 file for group clearinghouse={} claimType={}: {}",
                     group.clearinghouse(), group.claimType(), e.getMessage(), e);
             persistenceService.markGroupFailed(group, e.getMessage());
+        }
+    }
+
+    private void publishGeneratedEvents(ClaimGroup group, String fileName, String isa13, String gs06, String st02) {
+        for (EdiClaimEntity claim : group.claims()) {
+            try {
+                eventPublisher.publish(new Claim837GeneratedEvent(
+                        claim.getClaimId(), claim.getClaimVersion(), fileName, group.clearinghouse(),
+                        isa13, gs06, st02, Instant.now()));
+            } catch (Exception e) {
+                log.error("Generated {} but failed to publish Claim837GeneratedEvent for claim {} v{}: {}",
+                        fileName, claim.getClaimId(), claim.getClaimVersion(), e.getMessage(), e);
+            }
         }
     }
 
