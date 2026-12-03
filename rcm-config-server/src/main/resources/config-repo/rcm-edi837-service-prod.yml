@@ -25,10 +25,12 @@ edi837:
   max-claims-per-st: 5000
   archive-retention-days: 90
   max-retry-attempts: 3
+  response-file-batch-max-files: 200
   clearinghouses:
     CH1:
       output-path: ${EDI837_CH1_OUTPUT_PATH:D:/X12/outbound/ClearingHouse1}
       archive-path: ${EDI837_CH1_ARCHIVE_PATH:D:/X12/archive/ClearingHouse1}
+      inbound-path: ${EDI837_CH1_INBOUND_PATH:D:/X12/inbound/ClearingHouse1}
       usage-indicator: P
       isa-sender-qualifier: ZZ
       isa-receiver-qualifier: ZZ

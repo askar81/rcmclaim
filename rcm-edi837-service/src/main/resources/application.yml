@@ -49,14 +49,19 @@ edi837:
     cron: "0 30 * * * *"
   archive:
     cron: "0 0 2 * * *"
+  response-files:
+    inbound-cron: "0 */5 * * * *"
+    retry-cron: "0 0 * * * *"
   batch-max-claims: 500
   max-claims-per-st: 5000
   archive-retention-days: 30
   max-retry-attempts: 3
+  response-file-batch-max-files: 200
   clearinghouses:
     CH1:
       output-path: D:/X12/outbound/ClearingHouse1
       archive-path: D:/X12/archive/ClearingHouse1
+      inbound-path: D:/X12/inbound/ClearingHouse1
       usage-indicator: P
       isa-sender-qualifier: ZZ
       isa-receiver-qualifier: ZZ
@@ -98,6 +103,7 @@ edi837:
     CH1:
       output-path: ./data/local/x12-outbound/ClearingHouse1
       archive-path: ./data/local/x12-archive/ClearingHouse1
+      inbound-path: ./data/local/x12-inbound/ClearingHouse1
       usage-indicator: T
 
 ---

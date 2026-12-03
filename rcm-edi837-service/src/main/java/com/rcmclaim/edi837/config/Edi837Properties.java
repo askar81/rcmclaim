@@ -13,6 +13,7 @@ public class Edi837Properties {
     private boolean schedulerEnabled = true;
     private int archiveRetentionDays = 30;
     private int maxRetryAttempts = 3;
+    private int responseFileBatchMaxFiles = 200;
     private Map<String, ClearinghouseSettings> clearinghouses = new HashMap<>();
 
     public int getBatchMaxClaims() {
@@ -53,6 +54,14 @@ public class Edi837Properties {
 
     public void setMaxRetryAttempts(int maxRetryAttempts) {
         this.maxRetryAttempts = maxRetryAttempts;
+    }
+
+    public int getResponseFileBatchMaxFiles() {
+        return responseFileBatchMaxFiles;
+    }
+
+    public void setResponseFileBatchMaxFiles(int responseFileBatchMaxFiles) {
+        this.responseFileBatchMaxFiles = responseFileBatchMaxFiles;
     }
 
     public Map<String, ClearinghouseSettings> getClearinghouses() {

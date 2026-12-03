@@ -136,6 +136,7 @@ services:
       # `docker compose up` to use the real D:\X12 tree; defaults to ./data/x12 otherwise.
       EDI837_CH1_OUTPUT_PATH: /x12/outbound/ClearingHouse1
       EDI837_CH1_ARCHIVE_PATH: /x12/archive/ClearingHouse1
+      EDI837_CH1_INBOUND_PATH: /x12/inbound/ClearingHouse1
     volumes:
       - ${X12_HOST_PATH:-./data/x12}:/x12
     depends_on:

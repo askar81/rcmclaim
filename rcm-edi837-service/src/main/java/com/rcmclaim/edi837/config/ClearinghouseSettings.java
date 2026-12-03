@@ -4,6 +4,7 @@ public class ClearinghouseSettings {
 
     private String outputPath;
     private String archivePath;
+    private String inboundPath;
     private String isaSenderQualifier = "ZZ";
     private String isaReceiverQualifier = "ZZ";
     private String usageIndicator = "P";
@@ -26,6 +27,14 @@ public class ClearinghouseSettings {
 
     public void setArchivePath(String archivePath) {
         this.archivePath = archivePath;
+    }
+
+    public String getInboundPath() {
+        return inboundPath;
+    }
+
+    public void setInboundPath(String inboundPath) {
+        this.inboundPath = inboundPath;
     }
 
     public String getIsaSenderQualifier() {
